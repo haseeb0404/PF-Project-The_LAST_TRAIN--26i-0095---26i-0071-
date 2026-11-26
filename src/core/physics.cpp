@@ -54,7 +54,7 @@ bool removeItem(char inventory[MAX_INVENTORY_CAPACITY], int &inventoryCount, cha
     }
     return 0;
 }
-
+//connection bw rooms
 bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
                          const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
                          char& outConnType){
@@ -105,8 +105,31 @@ bool isDirectlyConnected(int fromF, int fromR, int toF, int toR,
         return 0;
     }
 }
+//this sees if the player can actually pass through that connection
 bool canTraverse(int targetFloor, int targetRoom, char connType,
                  const char inventory[MAX_INVENTORY_CAPACITY], int inventoryCount,
                  int emergencyTripsLeft, bool lift2Operational){
-                    
+                    (void)targetFloor;
+                    (void)targetRoom;
+                    if (connType=='D'||connType=='W'||connType=='S'||connType=='A'){
+                        return 1;
+                    }
+                    if (connType == 'L'){
+                        if (hasItem(inventory, inventoryCount, ENT_MASTER_KEY)){
+                                return 1;
+                        }
+                    }
+                    if (connType == 'B'){
+                        if (lift2Operational==1){
+                            return 1;
+                        }
+                        else{
+                            for(int i = 0;i<inventoryCount;i++){
+                                if (inventory[i]=='$'){
+                                    if (emergencyTripsLeft>0) return 1;
+                                }
+                            }
+                        }
+                    }
+                    return 0;
                  }
