@@ -1,4 +1,6 @@
 #include "util.h"
+#include<iostream>
+using namespace std;
 
 // Primitive helper utilities, clamping, and screen control
 int clampInt(int val, int minVal, int maxVal){
@@ -61,4 +63,43 @@ bool stringEquals(const char* a, const char* b){
             return 0;
     }
     return 1;
+}
+
+void printHeader(const char* title) {
+    const int LINE_WIDTH = 54;
+
+    int len = 0;
+    if (title != nullptr) {
+        while (title[len] != '\0') {
+            len++;
+        }
+    }
+
+    int leftPad = (LINE_WIDTH - len) / 2;
+    if (leftPad < 0) {
+        leftPad = 0;
+    }
+
+    for (int i = 0; i < LINE_WIDTH; i++) {
+		cout << '=';
+    }
+    cout << '\n';
+
+    for (int i = 0; i < leftPad; i++) {
+        cout << ' ';
+    }
+    if (title != nullptr) {
+        cout << title;
+    }
+    cout << '\n';
+
+    for (int i = 0; i < LINE_WIDTH; i++) {
+        cout << '=';
+    }
+    cout << '\n';
+}
+
+void clearScreen() {
+    cout << "\033[2J\033[H";
+    cout.flush();
 }
