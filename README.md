@@ -34,5 +34,5 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
 | Cost Hits 0 on Finishing Action | If Energy or Time reaches `0` on the exact `use ^` boarding action at `F5-R2` that completes the mission, it counts as a win (running out of resources *before* completion fails the mission). |
 
 ## Working & Indexing Conventions
-- **File Ownership:** Member A owns `physics.cpp`, `switches.cpp`, `simulator.cpp`, `config.h`, `state.h`, and `clampInt`/`trimWhitespace`/`stringEquals` in `util.cpp`. Member B owns `level.cpp`, `logger.cpp`, `viewer_iface_core.cpp`, `main_core.cpp`, and `printHeader`/`clearScreen` in `util.cpp`.
+- **File Ownership:** Hamood Affan owns `physics.cpp`, `switches.cpp`, `simulator.cpp`, `config.h`, `state.h`, and `clampInt`/`trimWhitespace`/`stringEquals` in `util.cpp`. Haseeb Anwar Mir owns `level.cpp`, `logger.cpp`, `viewer_iface_core.cpp`, `main_core.cpp`, and `printHeader`/`clearScreen` in `util.cpp`.
 - **1-Based Indexing Rule:** All variables, function parameters, and file contents (`savegame.txt`, `initial-state.txt`) use 1-based floor (`1..5`) and room (`1..4`) numbers (matching `main_core.cpp`). Subtract `1` (`[floor - 1][room - 1]`) only at the exact line where a C++ array is indexed, and never store a 0-based index in a variable passed between functions.
