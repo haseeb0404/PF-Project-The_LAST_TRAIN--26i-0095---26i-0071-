@@ -31,7 +31,7 @@ bool unlockFloor3Door(const char inventory[MAX_INVENTORY_CAPACITY], int inventor
 
 bool installFuseControlPanel(char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                              bool objectives[NUM_OBJECTIVES], int& score){
-                                if(objectives[OBJ_FUSE_INSTALLED]==1) return 0;  //so u cant take 20 score again and again
+                                if(objectives[OBJ_FUSE_INSTALLED]==1) return 0;  //so u cant take 20 score again and again          
                             bool fuse=0;
                             int i;
                             for(i=0;i<inventoryCount;i++){
