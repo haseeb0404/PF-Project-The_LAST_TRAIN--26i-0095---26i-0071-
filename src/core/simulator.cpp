@@ -277,3 +277,59 @@ bool handleUseCommand(char itemSymbol, int currentFloor, int currentRoom,
                         applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
                         return 1;
                       }
+                    
+bool handleUnlockCabinetCommand(const char* code, int currentFloor, int currentRoom,
+                                bool objectives[NUM_OBJECTIVES], int& score,
+                                char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                                int& entityCount){
+                                    if (currentFloor>5||currentFloor<1||currentRoom>4||currentRoom<1){
+                                        cout << "Invalid Room\n";
+                                        return 0;
+                                    }
+                                    // the cabinet is in the Security Room (floor 5, room 1)
+                                    if(currentFloor!=5 || currentRoom!=1){
+                                        cout << "The cabinet is in the Security Room (floor 5, room 1).\n";
+                                        return 0;
+                                    }
+                                    if(objectives[OBJ_CABINET_UNLOCKED]==1){
+                                        cout << "Cabinet is already unlocked.\n";
+                                        return 0;
+                                    }
+                                    if(objectives[OBJ_CLUE_4]==0 || objectives[OBJ_CLUE_2]==0 || objectives[OBJ_CLUE_7]==0){
+                                        cout << "Find All The Clues First.\n";
+                                        return 0;
+                                    }
+                                    if(verifyCabinetCode(code, objectives)==0){
+                                        cout << "INCORRECT CODE.\n";
+                                        return 0;
+                                    }     
+                                    //removing item form the room
+                                    int j = -1;
+                                    for(int i=0;i<entityCount;i++){
+                                        if(roomEntities[currentFloor-1][currentRoom-1][i]==ENT_CABINET_TRAIN_KEY){
+                                                j = i;
+                                                break;
+                                        }
+                                    }
+                                    if(j!=-1){
+                                        for(int i=j;i<entityCount-1;i++){
+                                            roomEntities[currentFloor-1][currentRoom-1][i] = roomEntities[currentFloor-1][currentRoom-1][i+1];
+                                        }
+                                        entityCount--;
+                                    }    
+                                    objectives[OBJ_CABINET_UNLOCKED]=1;
+                                    objectives[OBJ_TRAIN_KEY]=1;
+                                    applyScoreDelta(score, SCORE_CABINET_UNLOCK);
+                                    applyScoreDelta(score, SCORE_TRAIN_KEY);
+                                    cout << "The Cabinet is Open Now.\nCongrats! You Now Have 'The Train Key'.\n";
+                                    cout << "To Complete the Game, Go to the Train Platform (floor 5, room 2) and type: use ^\n";
+                                    return 1;  
+                                }
+
+bool checkEndConditions(int energy, int time, const bool objectives[NUM_OBJECTIVES]){
+    
+    if(objectives[OBJ_MISSION_WON]==1) return 1;
+    if(objectives[OBJ_MISSION_FAILED]==1) return 1;  //incase alr lost and the txt file doesnt work properly
+    if(energy<=0 || time<=0) return 1;
+    return 0;
+}
