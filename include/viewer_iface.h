@@ -15,4 +15,7 @@ void renderRoomDetails(int floor, int room,
 void renderAsciiBuilding(int playerFloor, int playerRoom);
 void renderObjectivesChecklist(const bool objectives[NUM_OBJECTIVES]);
 
+bool readSafeLine(char buffer[], int maxLen);
+bool parseTwoInts(const char* line, int& firstNum, int& secondNum);
+
 #endif // VIEWER_IFACE_H
