@@ -1,3 +1,5 @@
 last_train
 .DS_Store
 src/.DS_Store
+*.exe
+.vscode/
