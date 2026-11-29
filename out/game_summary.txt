@@ -1,0 +1,82 @@
+######################################################
+           THE LAST TRAIN - GAME SUMMARY REPORT
+######################################################
+FINAL OUTCOME    : VICTORY
+FINAL SCORE : 520 / 520
+REMAINING ENERGY : 16 / 100
+REMAINING TIME : 46 / 100
+------------------------------------------------------
+OBJECTIVES CHECKLIST:
+ (X) Collect Master Key (<)
+ (X) Find Clue Digit 4 (F3-R2)
+ (X) Find Clue Digit 2 (F4-R3)
+ (X) Find Clue Digit 7 (F5-R1)
+ (X) Unlock Cabinet (Code 427)
+ (X) Get Train Key (^)
+ (X) Collect Fuse (*)
+ (X) Install Fuse in Panel (;)
+ (X) Collect Lift Pass (()
+ (X) Activate Lift 2
+ (X) Rescue Passenger (F4-R1)
+ (X) Collect Cat Carrier (@)
+ (X) Secure Stranded Cat (F3-R3)
+ (X) Prepare Last Train (F5-R2)
+ (X) Mission Won
+ ( ) Mission Failed
+======================================================
+
+SESSION AUDIT LOG (53 commands)
+1. collect % -> E=99 T=99 S=0
+2. collect $ -> E=98 T=98 S=0
+3. move 4 1 -> E=95 T=96 S=0
+4. use % -> E=94 T=95 S=100
+5. move 5 1 -> E=92 T=94 S=100
+6. inspect -> E=91 T=93 S=110
+7. move 5 2 -> E=89 T=92 S=110
+8. move 5 3 -> E=87 T=91 S=110
+9. inspect -> E=86 T=90 S=110
+10. collect @ -> E=85 T=89 S=110
+11. move 5 4 -> E=82 T=87 S=110
+12. collect & -> E=81 T=100 S=110
+13. move 4 4 -> E=77 T=97 S=110
+14. move 2 4 -> E=73 T=94 S=110
+15. move 2 3 -> E=71 T=93 S=110
+16. collect \ -> E=85 T=92 S=110
+17. move 2 2 -> E=85 T=92 S=110
+18. move 1 2 -> E=81 T=89 S=110
+19. collect < -> E=80 T=88 S=120
+20. move 1 1 -> E=77 T=86 S=120
+21. move 2 1 -> E=75 T=85 S=120
+22. move 3 1 -> E=73 T=84 S=120
+23. move 3 2 -> E=71 T=83 S=120
+24. inspect -> E=70 T=82 S=130
+25. collect * -> E=69 T=81 S=130
+26. move 3 3 -> E=66 T=79 S=130
+27. use @ -> E=65 T=78 S=230
+28. move 3 4 -> E=63 T=77 S=230
+29. use * -> E=62 T=76 S=250
+30. collect ( -> E=61 T=75 S=270
+31. move 3 3 -> E=59 T=74 S=270
+32. move 3 2 -> E=56 T=72 S=270
+33. move 31 -> E=56 T=72 S=270
+34. move 3 1 -> E=54 T=71 S=270
+35. move 2 1 -> E=52 T=70 S=270
+36. move 2 2 -> E=50 T=69 S=270
+37. move 1 3 -> E=46 T=66 S=270
+38. move 2 3 -> E=42 T=63 S=270
+39. move 2 5 -> E=42 T=63 S=270
+40. move 2 4 -> E=40 T=62 S=270
+41. move 4 4 -> E=36 T=59 S=270
+42. move 4 3 -> E=34 T=58 S=270
+43. inspect -> E=33 T=57 S=280
+44. move 4 4 -> E=31 T=56 S=280
+45. move 5 4 -> E=27 T=53 S=280
+46. move 5 3 -> E=24 T=51 S=280
+47. move 5 2 -> E=22 T=50 S=280
+48. move 5 1 -> E=20 T=49 S=280
+49. code 427 -> E=19 T=48 S=320
+50. save -> E=19 T=48 S=320
+51. load -> E=19 T=48 S=320
+52. move 5 2 -> E=17 T=47 S=320
+53. use ^ -> E=16 T=46 S=520
+>>>>>>> 7b0e677027d409c6efe1c24dc395bc0c31c1716e
