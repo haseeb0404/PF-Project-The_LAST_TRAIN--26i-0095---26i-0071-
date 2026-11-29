@@ -3,8 +3,8 @@
 ######################################################
 FINAL OUTCOME    : VICTORY
 FINAL SCORE : 520 / 520
-REMAINING ENERGY : 17 / 100
-REMAINING TIME : 46 / 100
+REMAINING ENERGY : 21 / 100
+REMAINING TIME : 1 / 100
 ------------------------------------------------------
 OBJECTIVES CHECKLIST:
  (X) Collect Master Key (<)
@@ -25,54 +25,52 @@ OBJECTIVES CHECKLIST:
  ( ) Mission Failed
 ======================================================
 
-SESSION AUDIT LOG (50 commands)
-1. collect % -> E=99 T=99 S=0
-2. collect $ -> E=98 T=98 S=0
-3. move 4 1 -> E=95 T=96 S=0
-4. use % -> E=94 T=95 S=100
-5. move 5 1 -> E=92 T=94 S=100
-6. inspect -> E=91 T=93 S=110
-7. move 5 2 -> E=89 T=92 S=110
-8. move 5 3 -> E=87 T=91 S=110
-9. collect @ -> E=86 T=90 S=110
-10. move 5 4 -> E=83 T=88 S=110
-11. collect & -> E=82 T=100 S=110
-12. move 4 4 -> E=78 T=97 S=110
-13. move 2 4 -> E=74 T=94 S=110
-14. move 2 3 -> E=72 T=93 S=110
-15. collect \ -> E=86 T=92 S=110
-16. move 2 2 -> E=86 T=92 S=110
-17. move 1 2 -> E=82 T=89 S=110
-18. collect < -> E=81 T=88 S=120
-19. move 1 1 -> E=78 T=86 S=120
-20. move 2 1 -> E=76 T=85 S=120
-21. move 3 1 -> E=74 T=84 S=120
-22. move 3 2 -> E=72 T=83 S=120
-23. inspect -> E=71 T=82 S=130
-24. collect * -> E=70 T=81 S=130
-25. move 3 3 -> E=67 T=79 S=130
-26. use @ -> E=66 T=78 S=230
-27. move 3 4 -> E=64 T=77 S=230
-28. use * -> E=63 T=76 S=250
-29. collect ( -> E=62 T=75 S=270
-30. move 3 3 -> E=60 T=74 S=270
-31. move 3 2 -> E=57 T=72 S=270
-32. move 3 1 -> E=55 T=71 S=270
-33. move 2 1 -> E=53 T=70 S=270
-34. move 2 2 -> E=51 T=69 S=270
-35. move 1 3 -> E=47 T=66 S=270
-36. move 2 3 -> E=43 T=63 S=270
-37. move 2 4 -> E=41 T=62 S=270
-38. move 4 4 -> E=37 T=59 S=270
-39. move 4 3 -> E=35 T=58 S=270
-40. inspect -> E=34 T=57 S=280
-41. move 4 4 -> E=32 T=56 S=280
-42. move 5 4 -> E=28 T=53 S=280
-43. move 5 3 -> E=25 T=51 S=280
-44. move 5 2 -> E=23 T=50 S=280
-45. move 5 1 -> E=21 T=49 S=280
-46. code 427 -> E=20 T=48 S=320
-47. save -> E=20 T=48 S=320
-48. load -> E=20 T=48 S=320
-49. move 5 2 -> E=18 T=47 S=320
-50. use ^ -> E=17 T=46 S=520
+SESSION AUDIT LOG (48 commands)
+1. collect % -> E=99 T=49 S=0
+2. collect $ -> E=98 T=48 S=0
+3. move 4 1 -> E=95 T=46 S=0
+4. use % -> E=94 T=45 S=100
+5. move 5 1 -> E=92 T=44 S=100
+6. inspect -> E=91 T=43 S=110
+7. move 5 2 -> E=89 T=42 S=110
+8. move 5 3 -> E=87 T=41 S=110
+9. collect @ -> E=86 T=40 S=110
+10. move 5 4 -> E=83 T=38 S=110
+11. collect & -> E=82 T=52 S=110
+12. move 4 4 -> E=78 T=49 S=110
+13. move 4 3 -> E=76 T=48 S=110
+14. inspect -> E=75 T=47 S=120
+15. move 4 4 -> E=73 T=46 S=120
+16. move 2 4 -> E=69 T=43 S=120
+17. move 2 3 -> E=67 T=42 S=120
+18. collect \ -> E=81 T=41 S=120
+19. move 1 2 -> E=77 T=38 S=120
+20. collect < -> E=76 T=37 S=130
+21. move 1 1 -> E=73 T=35 S=130
+22. move 2 1 -> E=71 T=34 S=130
+23. move 3 1 -> E=69 T=33 S=130
+24. move 3 2 -> E=67 T=32 S=130
+25. inspect -> E=66 T=31 S=140
+26. collect * -> E=65 T=30 S=140
+27. move 3 3 -> E=62 T=28 S=140
+28. use @ -> E=61 T=27 S=240
+29. move 3 4 -> E=59 T=26 S=240
+30. use * -> E=58 T=25 S=260
+31. collect ( -> E=57 T=24 S=280
+32. move 3 3 -> E=55 T=23 S=280
+33. move 3 2 -> E=52 T=21 S=280
+34. move 3 1 -> E=50 T=20 S=280
+35. move 2 1 -> E=48 T=19 S=280
+36. move 2 2 -> E=46 T=18 S=280
+37. move 1 3 -> E=42 T=15 S=280
+38. move 2 3 -> E=38 T=12 S=280
+39. move 2 4 -> E=36 T=11 S=280
+40. move 5 4 -> E=32 T=8 S=280
+41. move 5 3 -> E=29 T=6 S=280
+42. move 5 2 -> E=27 T=5 S=280
+43. move 5 1 -> E=25 T=4 S=280
+44. code 427 -> E=24 T=3 S=320
+45. save -> E=24 T=3 S=320
+46. load -> E=24 T=3 S=320
+47. move 5 2 -> E=22 T=2 S=320
+48. use ^ -> E=21 T=1 S=520
