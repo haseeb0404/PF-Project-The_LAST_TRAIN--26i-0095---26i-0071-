@@ -22,7 +22,6 @@ bool loadGameStateFromFile(const char* filename,
 
 void writeGameSummaryReport(const char* filename,
                             int score, int remainingEnergy, int remainingTime,
-                            const bool objectives[NUM_OBJECTIVES], 
-                            const char action_log[][MAX_LINE_LEN] , int action_count );
+                            const bool objectives[NUM_OBJECTIVES], bool victory);
 
 #endif // LOGGER_H

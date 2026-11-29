@@ -4,18 +4,254 @@
 #include "logger.h"
 #include "viewer_iface.h"
 #include "util.h"
+#include "level.h"
 #include <iostream>
+#include <sstream>
+#include <fstream>
+
+
 using namespace std;
 
-void runSimulation(int &, int &,
-                   int &, int &, int &,
-                   char[MAX_INVENTORY_CAPACITY], int &,
-                   bool[NUM_OBJECTIVES], int &,
-                   char[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
-                   char[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
-                   int[NUM_FLOORS][ROOMS_PER_FLOOR])
-{
+const int MAX_ACTIONS = 500;       // the most commands the log can hold
+const int EMERGENCY_TRIPS_GRANTED = 3;
+//reading one line till it ends
+bool getInputLine(char line[MAX_LINE_LEN]){
+    cin.getline(line, MAX_LINE_LEN);
+    if(cin.fail() && cin.eof()){
+        return 0;                       // ends
+    }
+    if(cin.fail()){                     // too long
+        cin.clear();
+        cin.ignore(10000, '\n');
+        cout << "That line is too long.\n";
+        line[0] = '\0';
+    }
+    trimWhitespace(line);
+    return 1;
 }
+
+//commands for playing
+void printHelp(){
+    cout << "Commands:\n";
+    cout << "  move <floor> <room>   go to a connected room, e.g. move 3 1\n";
+    cout << "  inspect               search the room for clues\n";
+    cout << "  collect <symbol>      pick up an item, e.g. collect *\n";
+    cout << "  use <symbol>          use an item, e.g. use %\n";
+    cout << "  code <digits>         enter the cabinet code (in the Security Room)\n";
+    cout << "  map                   show the building\n";
+    cout << "  status                show the objectives checklist\n";
+    cout << "  save / load           save or load your game\n";
+    cout << "  help                  show this list\n";
+    cout << "  quit                  leave the game\n";
+}
+
+// copies one entry into the log & does nothing if the log is full 
+void addToLog(char log[][MAX_LINE_LEN], int& count, const char* text){
+    if(count>=MAX_ACTIONS) return;
+    int i = 0;
+    while(text[i]!='\0' && i<MAX_LINE_LEN-1){
+        log[count][i] = text[i];
+        i++;
+    }
+    log[count][i] = '\0';
+    count++;
+}
+
+// adds the session audit log at the bottom of the report file (append )
+void appendAuditLog(const char* filename, const char log[][MAX_LINE_LEN], int count){
+    ofstream file(filename, ios::app);          // ios::app = add at the end, do not overwrite
+    if(!file){
+        cout << "Could not write the audit log.\n";
+        return;
+    }
+    file << "\nSESSION AUDIT LOG (" << count << " commands)\n";
+    for(int i=0;i<count;i++){
+        file << i+1 << ". " << log[i] << "\n";
+    }
+}
+
+
+void runSimulation(int& playerFloor, int& playerRoom,
+                   int& energy, int& time, int& score,
+                   char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
+                   bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft,
+                   char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
+                   char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
+                   int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR])
+{
+char line[MAX_LINE_LEN];   //MAKES A STRING OF LETTERS TILL LIMIT
+bool started = 0;
+    while(started==0){
+        cout << "Enter your starting room (in this order :floor room), e.g. 3 2: ";
+        if(getInputLine(line)==0){
+            cout << "\nNo input. Exiting.\n";
+            return;
+        }
+        int startFloor = 0;
+        int startRoom = 0;
+        istringstream in(line);
+        in >> startFloor >> startRoom;
+        if(in.fail()==0 && validateStartingRoom(startFloor, startRoom, horizontalConn)==1){
+            playerFloor = startFloor;
+            playerRoom = startRoom;
+            started = 1;
+        }
+        else{
+            cout << "That is not a valid starting room. Try again.\n";
+        }
+    }    
+
+printHelp();
+char (*actionLog)[MAX_LINE_LEN] = new char[MAX_ACTIONS][MAX_LINE_LEN];
+int actionCount = 0;
+bool run = 1;   //games running
+bool over = 0;  //game over
+while(run==1){
+    renderDashboard(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, emergencyTripsLeft);
+    renderRoomDetails(playerFloor, playerRoom, roomEntities,entityCounts[playerFloor-1][playerRoom-1]);
+    cout << "type here >";
+    if(getInputLine(line)==0){
+            cout << "\nInput has ended. Exiting...\n";
+            break;
+        }
+        //taking the first word as command and the next are the things
+        //word wont be longer thn the line (for arrays)
+
+    istringstream in(line);
+        char cmd[MAX_LINE_LEN];
+        cmd[0] = '\0';
+        in >> cmd;
+        if(cmd[0]=='\0') continue; //empty line
+
+    if(stringEquals(cmd, "move")){
+            int targetFloor = 0;
+            int targetRoom = 0;
+            in >> targetFloor >> targetRoom;
+            if(in.fail()){
+                cout << "Follow Usage Command: move <floor> <room>\n";
+            }
+            else{
+                handleMoveCommand(targetFloor, targetRoom, playerFloor, playerRoom,
+                                  energy, time, horizontalConn, inventory, inventoryCount,
+                                  emergencyTripsLeft, objectives[OBJ_LIFT2_ACTIVE]);
+            }
+    }
+    else if(stringEquals(cmd, "inspect")){
+            handleInspectCommand(playerFloor, playerRoom, energy, time, roomEntities,
+                                 entityCounts[playerFloor-1][playerRoom-1], objectives, score);
+    }
+    else if(stringEquals(cmd, "collect")){
+            char item[MAX_LINE_LEN];
+            item[0] = '\0';
+            in >> item;
+            if(item[0]=='\0' || item[1]!='\0'){
+                cout << "Follow Command Usage: collect <symbol>\n";
+            }
+            else{
+                bool collected = handleCollectCommand(item[0], playerFloor, playerRoom, energy, time, score,
+                                                      roomEntities, entityCounts[playerFloor-1][playerRoom-1],
+                                                      inventory, inventoryCount, objectives);
+                // the card gives emergency trips & the handler has no parameter for them
+                if(collected==1 && item[0]==ENT_EMERGENCY_CARD){
+                    emergencyTripsLeft = EMERGENCY_TRIPS_GRANTED;
+                }
+            }
+    }
+    else if(stringEquals(cmd, "use")){
+            char item[MAX_LINE_LEN];
+            item[0] = '\0';
+            in >> item;
+            if(item[0]=='\0' || item[1]!='\0'){
+                cout << "Usage: use <symbol>\n";
+            }
+            else{
+                handleUseCommand(item[0], playerFloor, playerRoom, energy, time, score,
+                                 inventory, inventoryCount, objectives);
+            }
+    }
+    else if(stringEquals(cmd, "code")){
+            char code[MAX_LINE_LEN];
+            code[0] = '\0';
+            in >> code;
+            if(code[0]=='\0'){
+                cout << "Usage: code <digits>\n";
+            }
+            else{
+                bool unlocked = handleUnlockCabinetCommand(code, playerFloor, playerRoom, objectives, score,
+                                                           roomEntities, entityCounts[playerFloor-1][playerRoom-1]);
+                // the handler has no energy or time parameters, so the cost is charged here
+                if(unlocked==1){
+                    applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+                }
+            }
+    }
+    else if(stringEquals(cmd, "map")){
+            renderAsciiBuilding(playerFloor, playerRoom);
+        }
+    else if(stringEquals(cmd, "status")){
+            renderObjectivesChecklist(objectives);
+    }
+    else if(stringEquals(cmd, "help")){
+            printHelp();
+    }
+    else if(stringEquals(cmd, "save")){
+            if(saveGameStateToFile("out/savegame.txt", playerFloor, playerRoom, energy, time, score,
+                                   inventory, inventoryCount, objectives, emergencyTripsLeft,
+                                   roomEntities, entityCounts)==1){
+                cout << "Game saved.\n";
+            }
+            else{
+                cout << "Could not save the game.\n";
+            }
+    }
+    else if(stringEquals(cmd, "load")){
+            if(loadGameStateFromFile("out/savegame.txt", playerFloor, playerRoom, energy, time, score,
+                                     inventory, inventoryCount, objectives, emergencyTripsLeft,
+                                     roomEntities, entityCounts)==1){
+                cout << "Game loaded.\n";
+            }
+            else{
+                cout << "Could not load the game.\n";
+            }
+    }
+    else if(stringEquals(cmd, "quit")){
+            cout << "You left the game.\n";
+            run = 0;
+            continue;
+    }
+    else{
+            cout << "Unknown command. Type help to see the commands.\n";
+    }
+    // record the command and the resources after it
+    ostringstream entry;
+    entry << line << " -> E=" << energy << " T=" << time << " S=" << score;
+    addToLog(actionLog, actionCount, entry.str().c_str());
+    //now checking if game is over after any command
+    if(checkEndConditions(energy, time, objectives)==1){
+            if(objectives[OBJ_MISSION_WON]==0){
+                objectives[OBJ_MISSION_FAILED] = 1;      // obviously then out of energy or time
+            }
+            over = 1;
+            run = 0;
+    }
+}
+
+//now game has ended or lost
+if(over==1){
+        bool victory = (objectives[OBJ_MISSION_WON]==1);
+        if(victory==1){
+            cout << "\nVICTORY!!!! The train departs...BYE BYE\n";
+        }
+        else{
+            cout << "\nMISSION FAILED: you ran out of energy or time... :( \nBetter Luck Next Time\n";
+        }
+        cout << "Final score: " << score << "\n";
+        writeGameSummaryReport("out/game_summary.txt", score, energy, time, objectives,victory);
+        appendAuditLog("out/game_summary.txt", actionLog, actionCount);
+    }  
+}
+
+
 
 bool handleMoveCommand(int targetFloor, int targetRoom,
                        int &currentFloor, int &currentRoom,
