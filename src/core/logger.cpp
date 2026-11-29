@@ -9,55 +9,55 @@ bool isValidSavedSymbol(char ch) {
     const char symbols[] = "<)\\4*~;(!%$27^@&";
     for (int i = 0; symbols[i] != '\0'; i++) {
         if (ch == symbols[i]) {
-            return true;
+            return 1;
         }
     }
-    return false;
+    return 0;
 }
 
 bool readCleanLine(std::ifstream& file, char line[MAX_LINE_LEN]) {
     if (!file.getline(line, MAX_LINE_LEN)) {
-        return false;
+        return 0;
     }
-    int len = int(std::strlen(line));
-    while (len > 0 && (line[len - 1] == '\r' || line[len - 1] == '\n')) {
-        line[len - 1] = '\0';
+    int len=int(std::strlen(line));
+    while(len>0 && (line[len-1]=='\r' || line[len-1]=='\n')) {
+        line[len-1]='\0';
         len--;
     }
-    return true;
+    return 1;
 }
 
 // Converts a digits-only string ('0'..'9') into an integer
 bool parseNumber(const char* text, int& out_num) {
-    if (text == nullptr || text[0] == '\0') {
-        return false;
+    if(text==nullptr || text[0]=='\0') {
+        return 0;
     }
-    int num = 0;
-    for (int i = 0; text[i] != '\0'; i++) {
-        if (text[i] < '0' || text[i] > '9' || num > 100000) {
-            return false;
+    int num=0;
+    for(int i=0; text[i]!='\0'; i++) {
+        if(text[i]<'0' || text[i]>'9' || num>100000) {
+            return 0;
         }
-        num = num * 10 + (text[i] - '0');
+        num=num*10+(text[i]-'0');
     }
-    out_num = num;
-    return true;
+    out_num=num;
+    return 1;
 }
 
 // Reads one "KEY: VALUE" line and splits it at ": "
 bool readKeyAndValue(std::ifstream& file, char key[MAX_LINE_LEN], char val[MAX_LINE_LEN]) {
     char line[MAX_LINE_LEN];
-    if (!readCleanLine(file, line)) {
-        return false;
+    if(!readCleanLine(file, line)) {
+        return 0;
     }
     int colon = -1;
-    for (int i = 0; line[i] != '\0'; i++) {
+    for(int i=0; line[i]!='\0'; i++) {
         if (line[i] == ':') {
             colon = i;
             break;
         }
     }
     if (colon <= 0 || line[colon + 1] != ' ') {
-        return false;
+        return 0;
     }
     for (int i = 0; i < colon; i++) {
         key[i] = line[i];
@@ -81,12 +81,12 @@ bool saveGameStateToFile(const char* filename,
                          const char room_entities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                          const int entity_counts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
     if (filename == nullptr) {
-        return false;
+        return 0;
     }
     std::ofstream out_file(filename);
     if (!out_file.is_open()) {
         std::cout << "Error: Could not open save file for writing: " << filename << "\n";
-        return false;
+        return 0;
     }
 
     out_file << "PLAYER_FLOOR: " << player_floor << "\n";
@@ -129,7 +129,7 @@ bool saveGameStateToFile(const char* filename,
     }
 
     out_file.close();
-    return true;
+    return 1;
 }
 
 // Load and strictly validate savegame.txt before applying state
@@ -141,12 +141,12 @@ bool loadGameStateFromFile(const char* filename,
                            char room_entities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                            int entity_counts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
     if (filename == nullptr) {
-        return false;
+        return 0;
     }
     std::ifstream in_file(filename);
     if (!in_file.is_open()) {
         std::cout << "Error: Could not open save file: " << filename << "\n";
-        return false;
+        return 0;
     }
 
     int tmp_floor = 0, tmp_room = 0, tmp_energy = 0, tmp_time = 0;
@@ -159,7 +159,7 @@ bool loadGameStateFromFile(const char* filename,
     for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
         tmp_inv[i] = ENT_NONE;
     for (int i = 0; i < NUM_OBJECTIVES; i++)
-        tmp_obj[i] = false;
+        tmp_obj[i] = 0;
     for (int f = 0; f < NUM_FLOORS; f++) {
         for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
             tmp_counts[f][r] = 0;
@@ -182,67 +182,67 @@ bool loadGameStateFromFile(const char* filename,
 
     for (int k = 0; k < 7; k++) {
         if (!readKeyAndValue(in_file, key, val))
-            return false;
+            return 0;
         if (std::strcmp(key, labels[k]) != 0)
-            return false;
+            return 0;
         if (!parseNumber(val, *targets[k]))
-            return false;
+            return 0;
     }
 
     if (tmp_floor < 1 || tmp_floor > NUM_FLOORS)
-        return false;
+        return 0;
     if (tmp_room < 1 || tmp_room > ROOMS_PER_FLOOR)
-        return false;
+        return 0;
     if (tmp_energy < 0 || tmp_energy > MAX_ENERGY)
-        return false;
+        return 0;
     if (tmp_time < 0 || tmp_time > MAX_TIME)
-        return false;
+        return 0;
     if (tmp_score < 0 || tmp_score > MAX_SCORE)
-        return false;
+        return 0;
     if (tmp_trips < 0 || tmp_trips > 3)
-        return false;
+        return 0;
     if (tmp_inv_count < 0 || tmp_inv_count > MAX_INVENTORY_CAPACITY)
-        return false;
+        return 0;
 
     if (!readKeyAndValue(in_file, key, val) || std::strcmp(key, "INVENTORY") != 0)
-        return false;
+        return 0;
     if (tmp_inv_count == 0) {
         if (std::strcmp(val, "NONE") != 0)
-            return false;
+            return 0;
     } else {
         if (int(std::strlen(val)) != tmp_inv_count)
-            return false;
+            return 0;
         for (int i = 0; i < tmp_inv_count; i++) {
             if (!isValidSavedSymbol(val[i]))
-                return false;
+                return 0;
             tmp_inv[i] = val[i];
         }
     }
 
     if (!readKeyAndValue(in_file, key, val) || std::strcmp(key, "OBJECTIVES") != 0)
-        return false;
+        return 0;
     if (int(std::strlen(val)) != NUM_OBJECTIVES)
-        return false;
+        return 0;
     for (int i = 0; i < NUM_OBJECTIVES; i++) {
         if (val[i] == '1')
-            tmp_obj[i] = true;
+            tmp_obj[i] = 1;
         else if (val[i] == '0')
-            tmp_obj[i] = false;
+            tmp_obj[i] = 0;
         else
-            return false;
+            return 0;
     }
 
     for (int f = 1; f <= NUM_FLOORS; f++) {
         for (int r = 1; r <= ROOMS_PER_FLOOR; r++) {
             if (!readKeyAndValue(in_file, key, val))
-                return false;
+                return 0;
 
             char expected_key[16] = {
                 'R', 'O', 'O', 'M', '_', 'F', char('0' + f),
                 '_', 'R', char('0' + r), '\0'
             };
             if (std::strcmp(key, expected_key) != 0)
-                return false;
+                return 0;
 
             int space = -1;
             for (int i = 0; val[i] != '\0'; i++) {
@@ -252,7 +252,7 @@ bool loadGameStateFromFile(const char* filename,
                 }
             }
             if (space <= 0 || space >= 15)
-                return false;
+                return 0;
 
             char count_str[16];
             for (int i = 0; i < space; i++) {
@@ -262,23 +262,23 @@ bool loadGameStateFromFile(const char* filename,
 
             int count = 0;
             if (!parseNumber(count_str, count))
-                return false;
+                return 0;
             if (count < 0 || count > MAX_ENTITIES_PER_ROOM)
-                return false;
+                return 0;
 
             const char* items = val + space + 1;
             if (items[0] == '\0')
-                return false;
+                return 0;
 
             if (count == 0) {
                 if (std::strcmp(items, "NONE") != 0)
-                    return false;
+                    return 0;
             } else {
                 if (int(std::strlen(items)) != count)
-                    return false;
+                    return 0;
                 for (int e = 0; e < count; e++) {
                     if (!isValidSavedSymbol(items[e]))
-                        return false;
+                        return 0;
                     tmp_entities[f - 1][r - 1][e] = items[e];
                 }
             }
@@ -288,7 +288,7 @@ bool loadGameStateFromFile(const char* filename,
 
     char extra_line[MAX_LINE_LEN];
     if (readCleanLine(in_file, extra_line))
-        return false;
+        return 0;
     in_file.close();
 
     player_floor = tmp_floor;
@@ -311,14 +311,14 @@ bool loadGameStateFromFile(const char* filename,
             }
         }
     }
-    return true;
+    return 1;
 }
 
 // Write final victory/defeat report
 void writeGameSummaryReport(const char* filename,
                             int score, int remaining_energy, int remaining_time,
                             const bool objectives[NUM_OBJECTIVES], bool victory) {
-    if (filename == nullptr) {
+    if(filename==nullptr){
         return;
     }
     std::ofstream report(filename);

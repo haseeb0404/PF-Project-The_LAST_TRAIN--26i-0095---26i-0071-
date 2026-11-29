@@ -43,9 +43,9 @@ bool isGameObject(char ch) {
         case ENT_CABINET_TRAIN_KEY:
         case ENT_CAT_CARRIER:
         case ENT_OBSERVATION_TOKEN:
-            return true;
+            return 1;
     }
-    return false;
+    return 0;
 }
 
 // Loading the building map from data/building.txt
@@ -55,12 +55,12 @@ bool loadBuildingMap(const char* filename,
                      int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
 
     if(filename==nullptr){
-        return false;
+        return 0;
     }
     std::ifstream file(filename);
     if (!file.is_open()) {
         std::cout << "Error: Could not open map file: " << filename << "\n";
-        return false;
+        return 0;
     }
 
     // Clearing all arrays before filling them
@@ -87,7 +87,7 @@ bool loadBuildingMap(const char* filename,
 
     if (totalRead < 17) {
         std::cout << "Error: Map file is incomplete.\n";
-        return false;
+        return 0;
     }
 
     // line no where each floor exist
@@ -158,7 +158,7 @@ bool loadBuildingMap(const char* filename,
         entityCounts[1 - 1][4 - 1] = countF1R4 + 1;
     }
 
-    return true;
+    return 1;
 }
 
 const char* getEntityName(char entitySymbol) {
@@ -206,12 +206,12 @@ bool loadInitialState(const char* filename,
                       char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                       bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft) {
     if(filename==nullptr){
-        return false;
+        return 0;
     }
     std::ifstream file(filename);
     if (!file.is_open()) {
         std::cout << "Error: Could not open initial state file: " << filename << "\n";
-        return false;
+        return 0;
     }
 
     // Setting default starting values
@@ -227,7 +227,7 @@ bool loadInitialState(const char* filename,
         inventory[i] = ENT_NONE;
     }
     for (int i = 0; i < NUM_OBJECTIVES; i++) {
-        objectives[i] = false;
+        objectives[i] = 0;
     }
 
     char line[MAX_LINE_LEN];
@@ -306,14 +306,14 @@ bool loadInitialState(const char* filename,
     }
 
     file.close();
-    return true;
+    return 1;
 }
 
 bool validateStartingRoom(int startFloor, int startRoom,
                           const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1]) {
     if (startFloor < 1 || startFloor > NUM_FLOORS ||
         startRoom < 1 || startRoom > ROOMS_PER_FLOOR) {
-        return false;
+        return 0;
     }
 
     bool* visited = new bool[TOTAL_ROOMS];
@@ -321,14 +321,14 @@ bool validateStartingRoom(int startFloor, int startRoom,
     int* queueR = new int[TOTAL_ROOMS];
 
     for (int i = 0; i < TOTAL_ROOMS; i++) {
-        visited[i] = false;
+        visited[i] = 0;
     }
 
     int front = 0;
     int back = 0;
 
     int startIndex = (startFloor - 1) * ROOMS_PER_FLOOR + (startRoom - 1);
-    visited[startIndex] = true;
+    visited[startIndex] = 1;
     queueF[back] = startFloor;
     queueR[back] = startRoom;
     back++;
@@ -351,7 +351,7 @@ bool validateStartingRoom(int startFloor, int startRoom,
                 char connType = CONN_NONE;
                 if (isDirectlyConnected(currF, currR, nextF, nextR, horizontalConn, connType)) {
                     if (connType != CONN_NONE && connType != CONN_SOLID_WALL) {
-                        visited[nextIndex] = true;
+                        visited[nextIndex] = 1;
                         queueF[back] = nextF;
                         queueR[back] = nextR;
                         back++;
