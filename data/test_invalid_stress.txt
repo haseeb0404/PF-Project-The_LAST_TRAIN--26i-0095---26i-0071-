@@ -1,0 +1,14 @@
+0 9
+4 2 abc
+4 2
+move 4 2 xyz
+move 4 3
+collect
+collect zz
+use
+code
+foobar
+move 4 1
+move 3 1
+move 3 2
+quit

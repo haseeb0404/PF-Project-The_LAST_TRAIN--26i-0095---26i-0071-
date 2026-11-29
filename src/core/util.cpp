@@ -79,7 +79,7 @@ void printHeader(const char* title) {
     if (leftPad < 0) {
         leftPad = 0;
     }
-
+    cout<<"\n";
     for (int i = 0; i < LINE_WIDTH; i++) {
 		cout << '=';
     }
