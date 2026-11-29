@@ -4,6 +4,8 @@
 #include <cstdio>
 #include <cstring>
 
+using namespace std;
+
 const int MAX_SCORE=520;
 
 bool isValidSavedSymbol(char ch) {
@@ -247,18 +249,16 @@ bool loadGameStateFromFile(const char* filename,
 //Write final victory/defeat report and session audit log
 void writeGameSummaryReport(const char* filename,
                             int score, int remaining_energy, int remaining_time,
-                            const bool objectives[NUM_OBJECTIVES],
-                            const char action_log[][MAX_LINE_LEN], int action_count) {
-    if (filename == nullptr) {
+                            const bool objectives[NUM_OBJECTIVES], int victory) {
+    if(filename==nullptr) {
         return;
     }
-    std::ofstream report(filename);
+    ofstream report(filename);
     if (!report.is_open()) {
-        std::cout << "Error: Could not write summary report: " << filename << "\n";
+        cout<<"Error: Could not write summary report: "<<filename<<"\n";
         return;
     }
-
-    const char* task_names[NUM_OBJECTIVES] = {
+    const char* task_names[NUM_OBJECTIVES]={
         "Collect Master Key (<)",
         "Find Clue Digit 4 (F3-R2)",
         "Find Clue Digit 2 (F4-R3)",
@@ -277,32 +277,22 @@ void writeGameSummaryReport(const char* filename,
         "Mission Failed"
     };
 
-    report << "======================================================\n";
-    report << "           THE LAST TRAIN - GAME SUMMARY REPORT\n";
-    report << "======================================================\n";
-    if (objectives[OBJ_MISSION_WON]) {
-        report << "FINAL OUTCOME    : VICTORY\n";
-    } else {
-        report << "FINAL OUTCOME    : DEFEAT\n";
+    report<<"######################################################\n";
+    report<<"           THE LAST TRAIN - GAME SUMMARY REPORT\n";
+    report<<"######################################################\n";
+    if(objectives[OBJ_MISSION_WON]){
+        report<<"FINAL OUTCOME    : VICTORY\n";
+    }else{
+        report<<"FINAL OUTCOME    : DEFEAT\n";
     }
-    report << "FINAL SCORE      : " << score << " / " << MAX_SCORE << "\n";
-    report << "REMAINING ENERGY : " << remaining_energy << " / " << MAX_ENERGY << "\n";
-    report << "REMAINING TIME   : " << remaining_time << " / " << MAX_TIME << "\n";
-    report << "------------------------------------------------------\n";
-    report << "OBJECTIVES CHECKLIST:\n";
-    for (int i = 0; i < NUM_OBJECTIVES; i++) {
-        report << (objectives[i] ? " [X] " : " [ ] ") << task_names[i] << "\n";
+    report<<"FINAL SCORE : "<<score<<" / "<<MAX_SCORE<<"\n";
+    report<<"REMAINING ENERGY : "<<remaining_energy<<" / "<<MAX_ENERGY<<"\n";
+    report<<"REMAINING TIME : "<<remaining_time << " / "<<MAX_TIME<<"\n";
+    report<<"------------------------------------------------------\n";
+    report<<"OBJECTIVES CHECKLIST:\n";
+    for (int i= 0; i < NUM_OBJECTIVES; i++) {
+        report<<(objectives[i]?" (X) ":" ( ) ")<<task_names[i]<<"\n";
     }
-
-    report << "------------------------------------------------------\n";
-    report << "SESSION AUDIT LOG (" << action_count << " actions):\n";
-    if (action_log == nullptr || action_count <= 0) {
-        report << "  No actions recorded.\n";
-    } else {
-        for (int i = 0; i < action_count; i++) {
-            report << "  " << (i + 1) << ". " << action_log[i] << "\n";
-        }
-    }
-    report << "======================================================\n";
+    report<<"======================================================\n";
     report.close();
 }
