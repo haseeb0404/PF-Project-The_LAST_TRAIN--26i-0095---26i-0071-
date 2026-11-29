@@ -157,17 +157,52 @@ bool readSafeLine(char buffer[], int max_len) {
     return true;
 }
 
-bool parseTwoInts(const char* line, int& first_num, int& second_num) {
-    if (line == nullptr || line[0] == '\0') {
+bool readOneInt(const char* line, int& idx, int& out_num) {
+    while (line[idx] == ' ' || line[idx] == '\t') {
+        idx++;
+    }
+    int sign = 1;
+    if (line[idx] == '-' || line[idx] == '+') {
+        if (line[idx] == '-') sign = -1;
+        idx++;
+    }
+    if (line[idx] < '0' || line[idx] > '9') {
         return false;
     }
+    int num = 0;
+    while (line[idx] >= '0' && line[idx] <= '9') {
+        if (num > 100000) return false;
+        num = num * 10 + (line[idx] - '0');
+        idx++;
+    }
+    out_num = sign * num;
+    return true;
+}
+
+bool parseTwoInts(const char* line, int& first_num, int& second_num) {
+    if (line == nullptr) {
+        return false;
+    }
+    int idx = 0;
     int num1 = 0;
     int num2 = 0;
-    char extra_char = '\0';
 
-    if (std::sscanf(line, " %d %d %c", &num1, &num2, &extra_char) != 2) {
+    if (!readOneInt(line, idx, num1)) {
         return false;
     }
+    if (line[idx] != ' ' && line[idx] != '\t') {
+        return false;
+    }
+    if (!readOneInt(line, idx, num2)) {
+        return false;
+    }
+    while (line[idx] == ' ' || line[idx] == '\t') {
+        idx++;
+    }
+    if (line[idx] != '\0') {
+        return false;
+    }
+
     first_num = num1;
     second_num = num2;
     return true;

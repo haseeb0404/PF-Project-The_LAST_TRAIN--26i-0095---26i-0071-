@@ -26,15 +26,24 @@ void removeLineEnding(char* line) {
 
 // extra function/ in this file only
 bool isGameObject(char ch) {
-    if (ch == ENT_MASTER_KEY || ch == ENT_ENERGY_PACK ||
-        ch == ENT_EMERGENCY_TOOLKIT || ch == ENT_CLUE_4 ||
-        ch == ENT_FUSE || ch == ENT_CAT ||
-        ch == ENT_CONTROL_PANEL || ch == ENT_LIFT_PASS ||
-        ch == ENT_PASSENGER || ch == ENT_MEDICAL_KIT ||
-        ch == ENT_EMERGENCY_CARD || ch == ENT_CLUE_2 ||
-        ch == ENT_CLUE_7 || ch == ENT_CABINET_TRAIN_KEY ||
-        ch == ENT_CAT_CARRIER || ch == ENT_OBSERVATION_TOKEN) {
-        return true;
+    switch(ch){
+        case ENT_MASTER_KEY: 
+        case ENT_ENERGY_PACK: 
+        case ENT_EMERGENCY_TOOLKIT: 
+        case ENT_CLUE_4: 
+        case ENT_FUSE: 
+        case ENT_CAT: 
+        case ENT_CONTROL_PANEL: 
+        case ENT_LIFT_PASS: 
+        case ENT_PASSENGER: 
+        case ENT_MEDICAL_KIT: 
+        case ENT_EMERGENCY_CARD: 
+        case ENT_CLUE_2:
+        case ENT_CLUE_7: 
+        case ENT_CABINET_TRAIN_KEY:
+        case ENT_CAT_CARRIER:
+        case ENT_OBSERVATION_TOKEN:
+            return true;
     }
     return false;
 }
@@ -152,40 +161,41 @@ bool loadBuildingMap(const char* filename,
     return true;
 }
 
-// name of item according the lagend in building.txt
 const char* getEntityName(char entitySymbol) {
-    if (entitySymbol == ENT_MASTER_KEY)        
+    switch(entitySymbol){
+    case ENT_MASTER_KEY:        
       return "Master Key";
-    if (entitySymbol == ENT_ENERGY_PACK)       
+    case ENT_ENERGY_PACK:       
       return "Energy Pack";
-    if (entitySymbol == ENT_EMERGENCY_TOOLKIT) 
+    case ENT_EMERGENCY_TOOLKIT:
       return "Emergency Toolkit";
-    if (entitySymbol == ENT_CLUE_4)            
+    case ENT_CLUE_4:            
       return "Clue Digit 4";
-    if (entitySymbol == ENT_FUSE)              
+    case ENT_FUSE:              
       return "Fuse";
-    if (entitySymbol == ENT_CAT)               
+    case ENT_CAT:              
       return "Stranded Cat";
-    if (entitySymbol == ENT_CONTROL_PANEL)     
+    case ENT_CONTROL_PANEL:     
       return "Control Panel";
-    if (entitySymbol == ENT_LIFT_PASS)         
+    case ENT_LIFT_PASS:     
       return "Lift Pass";
-    if (entitySymbol == ENT_PASSENGER)         
+    case ENT_PASSENGER:         
       return "Injured Passenger";
-    if (entitySymbol == ENT_MEDICAL_KIT)       
+    case ENT_MEDICAL_KIT:       
       return "Medical Kit";
-    if (entitySymbol == ENT_EMERGENCY_CARD)    
+    case ENT_EMERGENCY_CARD:
       return "Emergency Access Card";
-    if (entitySymbol == ENT_CLUE_2)            
+    case ENT_CLUE_2:
       return "Clue Digit 2";
-    if (entitySymbol == ENT_CLUE_7)            
+    case ENT_CLUE_7:            
       return "Clue Digit 7";
-    if (entitySymbol == ENT_CABINET_TRAIN_KEY) 
+    case ENT_CABINET_TRAIN_KEY: 
       return "Cabinet / Train Key";
-    if (entitySymbol == ENT_CAT_CARRIER)       
+    case ENT_CAT_CARRIER:       
       return "Cat Carrier";
-    if (entitySymbol == ENT_OBSERVATION_TOKEN) 
+    case ENT_OBSERVATION_TOKEN: 
       return "Observation Token";
+    }
     return "Unknown";
 }
 

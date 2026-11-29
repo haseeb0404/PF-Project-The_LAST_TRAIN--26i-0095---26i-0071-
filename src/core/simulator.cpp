@@ -6,7 +6,7 @@
 #include "util.h"
 #include "level.h"
 #include <iostream>
-#include <sstream>
+#include <cstdio>
 #include <fstream>
 
 
@@ -14,21 +14,6 @@ using namespace std;
 
 const int MAX_ACTIONS = 500;       // the most commands the log can hold
 const int EMERGENCY_TRIPS_GRANTED = 3;
-//reading one line till it ends
-bool getInputLine(char line[MAX_LINE_LEN]){
-    cin.getline(line, MAX_LINE_LEN);
-    if(cin.fail() && cin.eof()){
-        return 0;                       // ends
-    }
-    if(cin.fail()){                     // too long
-        cin.clear();
-        cin.ignore(10000, '\n');
-        cout << "That line is too long.\n";
-        line[0] = '\0';
-    }
-    trimWhitespace(line);
-    return 1;
-}
 
 //commands for playing
 void printHelp(){
@@ -83,15 +68,13 @@ char line[MAX_LINE_LEN];   //MAKES A STRING OF LETTERS TILL LIMIT
 bool started = 0;
     while(started==0){
         cout << "Enter your starting room (in this order :floor room), e.g. 3 2: ";
-        if(getInputLine(line)==0){
+        if(!readSafeLine(line, MAX_LINE_LEN)){
             cout << "\nNo input. Exiting.\n";
             return;
         }
         int startFloor = 0;
         int startRoom = 0;
-        istringstream in(line);
-        in >> startFloor >> startRoom;
-        if(in.fail()==0 && validateStartingRoom(startFloor, startRoom, horizontalConn)==1){
+        if(parseTwoInts(line, startFloor, startRoom) && validateStartingRoom(startFloor, startRoom, horizontalConn)==1){
             playerFloor = startFloor;
             playerRoom = startRoom;
             started = 1;
@@ -110,28 +93,29 @@ while(run==1){
     renderDashboard(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, emergencyTripsLeft);
     renderRoomDetails(playerFloor, playerRoom, roomEntities,entityCounts[playerFloor-1][playerRoom-1]);
     cout << "type here >";
-    if(getInputLine(line)==0){
+    if(!readSafeLine(line, MAX_LINE_LEN)){
             cout << "\nInput has ended. Exiting...\n";
             break;
         }
-        //taking the first word as command and the next are the things
-        //word wont be longer thn the line (for arrays)
 
-    istringstream in(line);
-        char cmd[MAX_LINE_LEN];
-        cmd[0] = '\0';
-        in >> cmd;
-        if(cmd[0]=='\0') continue; //empty line
-        // make the command lowercase, so MOVE and Move also work
-        for(int i=0; cmd[i]!='\0'; i++){
-            if(cmd[i]>='A' && cmd[i]<='Z') cmd[i] = cmd[i] + ('a' - 'A');
-        }
+    char cmd[MAX_LINE_LEN];
+    int pos = 0;
+    int cLen = 0;
+    while(line[pos] != '\0' && line[pos] != ' ' && line[pos] != '\t'){
+        cmd[cLen++] = line[pos++];
+    }
+    cmd[cLen] = '\0';
+    if(cmd[0] == '\0') continue; //empty line
+
+    while(line[pos] == ' ' || line[pos] == '\t'){
+        pos++;
+    }
+    const char* args = line + pos;
 
     if(stringEquals(cmd, "move")){
             int targetFloor = 0;
             int targetRoom = 0;
-            in >> targetFloor >> targetRoom;
-            if(in.fail()){
+            if(!parseTwoInts(args, targetFloor, targetRoom)){
                 cout << "Follow Usage Command: move <floor> <room>\n";
             }
             else{
@@ -145,48 +129,41 @@ while(run==1){
                                  entityCounts[playerFloor-1][playerRoom-1], objectives, score);
     }
     else if(stringEquals(cmd, "collect")){
-            char item[MAX_LINE_LEN];
-            item[0] = '\0';
-            in >> item;
-            if(item[0]=='\0' || item[1]!='\0'){
+            if(args[0] == '\0' || args[1] != '\0'){
                 cout << "Follow Command Usage: collect <symbol>\n";
             }
             else{
-                bool collected = handleCollectCommand(item[0], playerFloor, playerRoom, energy, time, score,
+                bool collected = handleCollectCommand(args[0], playerFloor, playerRoom, energy, time, score,
                                                       roomEntities, entityCounts[playerFloor-1][playerRoom-1],
                                                       inventory, inventoryCount, objectives);
-                // the card gives emergency trips & the handler has no parameter for them
-                if(collected==1 && item[0]==ENT_EMERGENCY_CARD){
+                if(collected==1 && args[0]==ENT_EMERGENCY_CARD){
                     emergencyTripsLeft = EMERGENCY_TRIPS_GRANTED;
                 }
             }
     }
     else if(stringEquals(cmd, "use")){
-            char item[MAX_LINE_LEN];
-            item[0] = '\0';
-            in >> item;
-            if(item[0]=='\0' || item[1]!='\0'){
+            if(args[0] == '\0' || args[1] != '\0'){
                 cout << "Usage: use <symbol>\n";
             }
             else{
-                handleUseCommand(item[0], playerFloor, playerRoom, energy, time, score,
+                handleUseCommand(args[0], playerFloor, playerRoom, energy, time, score,
                                  inventory, inventoryCount, objectives);
             }
     }
     else if(stringEquals(cmd, "code")){
-            char code[MAX_LINE_LEN];
-            code[0] = '\0';
-            in >> code;
-            if(code[0]=='\0'){
+            bool hasSpace = false;
+            for(int i = 0; args[i] != '\0'; i++){
+                if(args[i] == ' ' || args[i] == '\t') hasSpace = true;
+            }
+            if(args[0] == '\0' || hasSpace){
                 cout << "Usage: code <digits>\n";
             }
             else{
-                bool unlocked = handleUnlockCabinetCommand(code, playerFloor, playerRoom, objectives, score,
+                bool unlocked = handleUnlockCabinetCommand(args, playerFloor, playerRoom, objectives, score,
                                                            roomEntities, entityCounts[playerFloor-1][playerRoom-1]);
-                // the handler has no energy or time parameters, so the cost is charged here
                 if(unlocked==1){
                     applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
-                    addItem(inventory, inventoryCount, ENT_CABINET_TRAIN_KEY);   // the train key goes in the bag
+                    addItem(inventory, inventoryCount, ENT_CABINET_TRAIN_KEY);
                 }
             }
     }
@@ -227,10 +204,9 @@ while(run==1){
     else{
             cout << "Unknown command. Type help to see the commands.\n";
     }
-    // record the command and the resources after it
-    ostringstream entry;
-    entry << line << " -> E=" << energy << " T=" << time << " S=" << score;
-    addToLog(actionLog, actionCount, entry.str().c_str());
+    char entry[MAX_LINE_LEN];
+    std::snprintf(entry, MAX_LINE_LEN, "%.200s -> E=%d T=%d S=%d", line, energy, time, score);
+    addToLog(actionLog, actionCount, entry);
     //now checking if game is over after any command
     if(checkEndConditions(energy, time, objectives)==1){
             if(objectives[OBJ_MISSION_WON]==0){

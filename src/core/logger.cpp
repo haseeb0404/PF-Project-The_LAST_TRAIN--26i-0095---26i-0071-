@@ -1,23 +1,16 @@
 #include "logger.h"
 #include <fstream>
 #include <iostream>
-#include <cstdio>
 #include <cstring>
 
-using namespace std;
-
-const int MAX_SCORE=520;
+const int MAX_SCORE = 520;
 
 bool isValidSavedSymbol(char ch) {
-    if (ch == ENT_MASTER_KEY || ch == ENT_ENERGY_PACK ||
-        ch == ENT_EMERGENCY_TOOLKIT || ch == ENT_CLUE_4 ||
-        ch == ENT_FUSE || ch == ENT_CAT ||
-        ch == ENT_CONTROL_PANEL || ch == ENT_LIFT_PASS ||
-        ch == ENT_PASSENGER || ch == ENT_MEDICAL_KIT ||
-        ch == ENT_EMERGENCY_CARD || ch == ENT_CLUE_2 ||
-        ch == ENT_CLUE_7 || ch == ENT_CABINET_TRAIN_KEY ||
-        ch == ENT_CAT_CARRIER || ch == ENT_OBSERVATION_TOKEN) {
-        return true;
+    const char symbols[] = "<)\\4*~;(!%$27^@&";
+    for (int i = 0; symbols[i] != '\0'; i++) {
+        if (ch == symbols[i]) {
+            return true;
+        }
     }
     return false;
 }
@@ -34,7 +27,52 @@ bool readCleanLine(std::ifstream& file, char line[MAX_LINE_LEN]) {
     return true;
 }
 
-//Save current game snapshot to out/savegame.txt
+// Converts a digits-only string ('0'..'9') into an integer
+bool parseNumber(const char* text, int& out_num) {
+    if (text == nullptr || text[0] == '\0') {
+        return false;
+    }
+    int num = 0;
+    for (int i = 0; text[i] != '\0'; i++) {
+        if (text[i] < '0' || text[i] > '9' || num > 100000) {
+            return false;
+        }
+        num = num * 10 + (text[i] - '0');
+    }
+    out_num = num;
+    return true;
+}
+
+// Reads one "KEY: VALUE" line and splits it at ": "
+bool readKeyAndValue(std::ifstream& file, char key[MAX_LINE_LEN], char val[MAX_LINE_LEN]) {
+    char line[MAX_LINE_LEN];
+    if (!readCleanLine(file, line)) {
+        return false;
+    }
+    int colon = -1;
+    for (int i = 0; line[i] != '\0'; i++) {
+        if (line[i] == ':') {
+            colon = i;
+            break;
+        }
+    }
+    if (colon <= 0 || line[colon + 1] != ' ') {
+        return false;
+    }
+    for (int i = 0; i < colon; i++) {
+        key[i] = line[i];
+    }
+    key[colon] = '\0';
+
+    int v = 0;
+    for (int i = colon + 2; line[i] != '\0'; i++) {
+        val[v++] = line[i];
+    }
+    val[v] = '\0';
+    return v > 0;
+}
+
+// Save current game snapshot to out/savegame.txt
 bool saveGameStateToFile(const char* filename,
                          int player_floor, int player_room,
                          int energy, int time, int score,
@@ -94,7 +132,7 @@ bool saveGameStateToFile(const char* filename,
     return true;
 }
 
-//Load and strictly validate savegame.txt before applying state
+// Load and strictly validate savegame.txt before applying state
 bool loadGameStateFromFile(const char* filename,
                            int& player_floor, int& player_room,
                            int& energy, int& time, int& score,
@@ -118,108 +156,138 @@ bool loadGameStateFromFile(const char* filename,
     char tmp_entities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM];
     int tmp_counts[NUM_FLOORS][ROOMS_PER_FLOOR];
 
-    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++) 
+    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
         tmp_inv[i] = ENT_NONE;
-    for (int i = 0; i < NUM_OBJECTIVES; i++) 
+    for (int i = 0; i < NUM_OBJECTIVES; i++)
         tmp_obj[i] = false;
     for (int f = 0; f < NUM_FLOORS; f++) {
         for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
             tmp_counts[f][r] = 0;
-            for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++) tmp_entities[f][r][e] = ENT_NONE;
+            for (int e = 0; e < MAX_ENTITIES_PER_ROOM; e++)
+                tmp_entities[f][r][e] = ENT_NONE;
         }
     }
 
-    char line[MAX_LINE_LEN];
-    char extra = '\0';
+    char key[MAX_LINE_LEN];
+    char val[MAX_LINE_LEN];
 
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "PLAYER_FLOOR: %d %c", &tmp_floor, &extra) != 1) 
-        return false;
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "PLAYER_ROOM: %d %c", &tmp_room, &extra) != 1) 
-        return false;
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "ENERGY: %d %c", &tmp_energy, &extra) != 1) 
-        return false;
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "TIME: %d %c", &tmp_time, &extra) != 1) 
-        return false;
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "SCORE: %d %c", &tmp_score, &extra) != 1) 
-        return false;
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "EMERGENCY_TRIPS: %d %c", &tmp_trips, &extra) != 1) 
-        return false;
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "INVENTORY_COUNT: %d %c", &tmp_inv_count, &extra) != 1) 
-        return false;
+    const char* labels[7] = {
+        "PLAYER_FLOOR", "PLAYER_ROOM", "ENERGY", "TIME",
+        "SCORE", "EMERGENCY_TRIPS", "INVENTORY_COUNT"
+    };
+    int* targets[7] = {
+        &tmp_floor, &tmp_room, &tmp_energy, &tmp_time,
+        &tmp_score, &tmp_trips, &tmp_inv_count
+    };
 
-    if (tmp_floor < 1 || tmp_floor > NUM_FLOORS) 
-        return false;
-    if (tmp_room < 1 || tmp_room > ROOMS_PER_FLOOR) 
-        return false;
-    if (tmp_energy < 0 || tmp_energy > MAX_ENERGY) 
-        return false;
-    if (tmp_time < 0 || tmp_time > MAX_TIME) 
-        return false;
-    if (tmp_score < 0 || tmp_score > MAX_SCORE) 
-        return false;
-    if (tmp_trips < 0 || tmp_trips > 3) 
-        return false;
-    if (tmp_inv_count < 0 || tmp_inv_count > MAX_INVENTORY_CAPACITY) 
+    for (int k = 0; k < 7; k++) {
+        if (!readKeyAndValue(in_file, key, val))
             return false;
+        if (std::strcmp(key, labels[k]) != 0)
+            return false;
+        if (!parseNumber(val, *targets[k]))
+            return false;
+    }
 
-    char token[MAX_LINE_LEN];
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "INVENTORY: %255s %c", token, &extra) != 1) 
+    if (tmp_floor < 1 || tmp_floor > NUM_FLOORS)
+        return false;
+    if (tmp_room < 1 || tmp_room > ROOMS_PER_FLOOR)
+        return false;
+    if (tmp_energy < 0 || tmp_energy > MAX_ENERGY)
+        return false;
+    if (tmp_time < 0 || tmp_time > MAX_TIME)
+        return false;
+    if (tmp_score < 0 || tmp_score > MAX_SCORE)
+        return false;
+    if (tmp_trips < 0 || tmp_trips > 3)
+        return false;
+    if (tmp_inv_count < 0 || tmp_inv_count > MAX_INVENTORY_CAPACITY)
+        return false;
+
+    if (!readKeyAndValue(in_file, key, val) || std::strcmp(key, "INVENTORY") != 0)
         return false;
     if (tmp_inv_count == 0) {
-        if (std::strcmp(token, "NONE") != 0) 
+        if (std::strcmp(val, "NONE") != 0)
             return false;
     } else {
-        if (int(std::strlen(token)) != tmp_inv_count) 
+        if (int(std::strlen(val)) != tmp_inv_count)
             return false;
         for (int i = 0; i < tmp_inv_count; i++) {
-            if (!isValidSavedSymbol(token[i])) 
+            if (!isValidSavedSymbol(val[i]))
                 return false;
-            tmp_inv[i] = token[i];
+            tmp_inv[i] = val[i];
         }
     }
 
-    if (!readCleanLine(in_file, line) || std::sscanf(line, "OBJECTIVES: %255s %c", token, &extra) != 1) 
+    if (!readKeyAndValue(in_file, key, val) || std::strcmp(key, "OBJECTIVES") != 0)
         return false;
-    if (int(std::strlen(token)) != NUM_OBJECTIVES) 
+    if (int(std::strlen(val)) != NUM_OBJECTIVES)
         return false;
     for (int i = 0; i < NUM_OBJECTIVES; i++) {
-        if (token[i] == '1') 
+        if (val[i] == '1')
             tmp_obj[i] = true;
-        else if (token[i] == '0') 
+        else if (val[i] == '0')
             tmp_obj[i] = false;
-        else 
+        else
             return false;
     }
 
     for (int f = 1; f <= NUM_FLOORS; f++) {
         for (int r = 1; r <= ROOMS_PER_FLOOR; r++) {
-            int file_f = 0, file_r = 0, count = 0;
-            if (!readCleanLine(in_file, line)) 
+            if (!readKeyAndValue(in_file, key, val))
                 return false;
-            if (std::sscanf(line, "ROOM_F%d_R%d: %d %255s %c", &file_f, &file_r, &count, token, &extra) != 4) 
+
+            char expected_key[16] = {
+                'R', 'O', 'O', 'M', '_', 'F', char('0' + f),
+                '_', 'R', char('0' + r), '\0'
+            };
+            if (std::strcmp(key, expected_key) != 0)
                 return false;
-            if (file_f != f || file_r != r) 
+
+            int space = -1;
+            for (int i = 0; val[i] != '\0'; i++) {
+                if (val[i] == ' ') {
+                    space = i;
+                    break;
+                }
+            }
+            if (space <= 0 || space >= 15)
                 return false;
-            if (count < 0 || count > MAX_ENTITIES_PER_ROOM) 
+
+            char count_str[16];
+            for (int i = 0; i < space; i++) {
+                count_str[i] = val[i];
+            }
+            count_str[space] = '\0';
+
+            int count = 0;
+            if (!parseNumber(count_str, count))
+                return false;
+            if (count < 0 || count > MAX_ENTITIES_PER_ROOM)
+                return false;
+
+            const char* items = val + space + 1;
+            if (items[0] == '\0')
                 return false;
 
             if (count == 0) {
-                if (std::strcmp(token, "NONE") != 0) 
+                if (std::strcmp(items, "NONE") != 0)
                     return false;
             } else {
-                if (int(std::strlen(token)) != count) 
+                if (int(std::strlen(items)) != count)
                     return false;
                 for (int e = 0; e < count; e++) {
-                    if (!isValidSavedSymbol(token[e])) 
+                    if (!isValidSavedSymbol(items[e]))
                         return false;
-                    tmp_entities[f - 1][r - 1][e] = token[e];
+                    tmp_entities[f - 1][r - 1][e] = items[e];
                 }
             }
             tmp_counts[f - 1][r - 1] = count;
         }
     }
 
-    if (readCleanLine(in_file, line)) 
+    char extra_line[MAX_LINE_LEN];
+    if (readCleanLine(in_file, extra_line))
         return false;
     in_file.close();
 
@@ -231,9 +299,9 @@ bool loadGameStateFromFile(const char* filename,
     emergency_trips_left = tmp_trips;
     inventory_count = tmp_inv_count;
 
-    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++) 
+    for (int i = 0; i < MAX_INVENTORY_CAPACITY; i++)
         inventory[i] = tmp_inv[i];
-    for (int i = 0; i < NUM_OBJECTIVES; i++) 
+    for (int i = 0; i < NUM_OBJECTIVES; i++)
         objectives[i] = tmp_obj[i];
     for (int f = 0; f < NUM_FLOORS; f++) {
         for (int r = 0; r < ROOMS_PER_FLOOR; r++) {
@@ -246,19 +314,19 @@ bool loadGameStateFromFile(const char* filename,
     return true;
 }
 
-//Write final victory/defeat report and session audit log
+// Write final victory/defeat report
 void writeGameSummaryReport(const char* filename,
                             int score, int remaining_energy, int remaining_time,
                             const bool objectives[NUM_OBJECTIVES], bool victory) {
-    if(filename==nullptr) {
+    if (filename == nullptr) {
         return;
     }
-    ofstream report(filename);
+    std::ofstream report(filename);
     if (!report.is_open()) {
-        cout<<"Error: Could not write summary report: "<<filename<<"\n";
+        std::cout << "Error: Could not write summary report: " << filename << "\n";
         return;
     }
-    const char* task_names[NUM_OBJECTIVES]={
+    const char* task_names[NUM_OBJECTIVES] = {
         "Collect Master Key (<)",
         "Find Clue Digit 4 (F3-R2)",
         "Find Clue Digit 2 (F4-R3)",
@@ -277,22 +345,22 @@ void writeGameSummaryReport(const char* filename,
         "Mission Failed"
     };
 
-    report<<"######################################################\n";
-    report<<"           THE LAST TRAIN - GAME SUMMARY REPORT\n";
-    report<<"######################################################\n";
-    if(victory || objectives[OBJ_MISSION_WON]){
-        report<<"FINAL OUTCOME    : VICTORY\n";
-    }else{
-        report<<"FINAL OUTCOME    : DEFEAT\n";
+    report << "######################################################\n";
+    report << "           THE LAST TRAIN - GAME SUMMARY REPORT\n";
+    report << "######################################################\n";
+    if (victory || objectives[OBJ_MISSION_WON]) {
+        report << "FINAL OUTCOME    : VICTORY\n";
+    } else {
+        report << "FINAL OUTCOME    : DEFEAT\n";
     }
-    report<<"FINAL SCORE : "<<score<<" / "<<MAX_SCORE<<"\n";
-    report<<"REMAINING ENERGY : "<<remaining_energy<<" / "<<MAX_ENERGY<<"\n";
-    report<<"REMAINING TIME : "<<remaining_time << " / "<<MAX_TIME<<"\n";
-    report<<"------------------------------------------------------\n";
-    report<<"OBJECTIVES CHECKLIST:\n";
-    for (int i= 0; i < NUM_OBJECTIVES; i++) {
-        report<<(objectives[i]?" (X) ":" ( ) ")<<task_names[i]<<"\n";
+    report << "FINAL SCORE : " << score << " / " << MAX_SCORE << "\n";
+    report << "REMAINING ENERGY : " << remaining_energy << " / " << MAX_ENERGY << "\n";
+    report << "REMAINING TIME : " << remaining_time << " / " << MAX_TIME << "\n";
+    report << "------------------------------------------------------\n";
+    report << "OBJECTIVES CHECKLIST:\n";
+    for (int i = 0; i < NUM_OBJECTIVES; i++) {
+        report << (objectives[i] ? " (X) " : " ( ) ") << task_names[i] << "\n";
     }
-    report<<"======================================================\n";
+    report << "======================================================\n";
     report.close();
 }
