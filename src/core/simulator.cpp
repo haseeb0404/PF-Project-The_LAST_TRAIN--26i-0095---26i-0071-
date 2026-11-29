@@ -137,7 +137,7 @@ void runSimulation(int& playerFloor, int& playerRoom,
     char line[MAX_LINE_LEN];   // MAKES A STRING OF LETTERS TILL LIMIT
     bool started = 0;
     while(started==0){
-        cout << "Enter your starting room (in this order :floor room), e.g. 3 2: ";
+        cout << "Enter your starting room (in this order :floor room), e.g. 4 2: ";
         if(getInputLine(line)==0){
             cout << "\nNo input. Exiting.\n";
             return;
