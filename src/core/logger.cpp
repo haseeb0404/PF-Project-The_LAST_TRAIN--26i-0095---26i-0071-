@@ -249,7 +249,7 @@ bool loadGameStateFromFile(const char* filename,
 //Write final victory/defeat report and session audit log
 void writeGameSummaryReport(const char* filename,
                             int score, int remaining_energy, int remaining_time,
-                            const bool objectives[NUM_OBJECTIVES], int victory) {
+                            const bool objectives[NUM_OBJECTIVES], bool victory) {
     if(filename==nullptr) {
         return;
     }
