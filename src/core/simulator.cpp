@@ -122,6 +122,10 @@ while(run==1){
         cmd[0] = '\0';
         in >> cmd;
         if(cmd[0]=='\0') continue; //empty line
+        // make the command lowercase, so MOVE and Move also work
+        for(int i=0; cmd[i]!='\0'; i++){
+            if(cmd[i]>='A' && cmd[i]<='Z') cmd[i] = cmd[i] + ('a' - 'A');
+        }
 
     if(stringEquals(cmd, "move")){
             int targetFloor = 0;
@@ -182,6 +186,7 @@ while(run==1){
                 // the handler has no energy or time parameters, so the cost is charged here
                 if(unlocked==1){
                     applyResourceDelta(energy, time, COST_ITEM_USE_ENERGY, COST_ITEM_USE_TIME);
+                    addItem(inventory, inventoryCount, ENT_CABINET_TRAIN_KEY);   // the train key goes in the bag
                 }
             }
     }
@@ -248,7 +253,9 @@ if(over==1){
         cout << "Final score: " << score << "\n";
         writeGameSummaryReport("out/game_summary.txt", score, energy, time, objectives,victory);
         appendAuditLog("out/game_summary.txt", actionLog, actionCount);
-    }  
+    }
+    delete[] actionLog;
+    actionLog = nullptr;
 }
 
 
