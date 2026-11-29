@@ -44,6 +44,10 @@ bool loadBuildingMap(const char* filename,
                      char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1],
                      char roomEntities[NUM_FLOORS][ROOMS_PER_FLOOR][MAX_ENTITIES_PER_ROOM],
                      int entityCounts[NUM_FLOORS][ROOMS_PER_FLOOR]) {
+
+    if(filename==nullptr){
+        return false;
+    }
     std::ifstream file(filename);
     if (!file.is_open()) {
         std::cout << "Error: Could not open map file: " << filename << "\n";
@@ -191,6 +195,9 @@ bool loadInitialState(const char* filename,
                       int& energy, int& time, int& score,
                       char inventory[MAX_INVENTORY_CAPACITY], int& inventoryCount,
                       bool objectives[NUM_OBJECTIVES], int& emergencyTripsLeft) {
+    if(filename==nullptr){
+        return false;
+    }
     std::ifstream file(filename);
     if (!file.is_open()) {
         std::cout << "Error: Could not open initial state file: " << filename << "\n";
