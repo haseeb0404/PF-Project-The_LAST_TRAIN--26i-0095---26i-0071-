@@ -1,4 +1,3 @@
-cat << 'EOF' > data/test_victory_520.txt
 4 2
 collect %
 collect $
@@ -48,4 +47,3 @@ save
 load
 move 5 2
 use ^
-EOF
