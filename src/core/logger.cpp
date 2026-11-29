@@ -249,7 +249,7 @@ bool loadGameStateFromFile(const char* filename,
 //Write final victory/defeat report and session audit log
 void writeGameSummaryReport(const char* filename,
                             int score, int remaining_energy, int remaining_time,
-                            const bool objectives[NUM_OBJECTIVES], int victory) {
+                            const bool objectives[NUM_OBJECTIVES], bool victory) {
     if(filename==nullptr) {
         return;
     }
@@ -280,7 +280,7 @@ void writeGameSummaryReport(const char* filename,
     report<<"######################################################\n";
     report<<"           THE LAST TRAIN - GAME SUMMARY REPORT\n";
     report<<"######################################################\n";
-    if(objectives[OBJ_MISSION_WON]){
+    if(victory || objectives[OBJ_MISSION_WON]){
         report<<"FINAL OUTCOME    : VICTORY\n";
     }else{
         report<<"FINAL OUTCOME    : DEFEAT\n";
