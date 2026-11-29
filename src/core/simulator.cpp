@@ -170,7 +170,7 @@ void runSimulation(int& playerFloor, int& playerRoom,
     while(run==1){
         renderDashboard(playerFloor, playerRoom, energy, time, score, inventory, inventoryCount, emergencyTripsLeft);
         renderRoomDetails(playerFloor, playerRoom, roomEntities, entityCounts[playerFloor-1][playerRoom-1]);
-        cout << "type here >";
+        cout << "\ntype here >";
         if(getInputLine(line)==0){
             cout << "\nInput has ended. Exiting...\n";
             break;
