@@ -1,8 +1,8 @@
 # THE LAST TRAIN — Procedural C++17 Console Simulation
 
-**Course:** CS-1002: Programming Fundamentals (AI & DS) — FAST-NUCES Islamabad  
-**Instructor:** Mr. Sohail Abbas  
-**Team Members:** Hamood Affan (`26I-0095`) & Haseeb Anwar Mir (`26I-0071`)
+Course: CS-1002: Programming Fundamentals (AI & DS) — FAST-NUCES Islamabad  
+Instructor: Mr. Sohail Abbas  
+Team Members: Hamood Affan (`26I-0095`) & Haseeb Anwar Mir (`26I-0071`)
 
 ---
 
@@ -42,7 +42,7 @@ PF-Project-TheLastTrain-26I-0095-26I-0071/
 
 ## 2. How to Compile and Run
 
-> **Important:** Always run the compiled executable from the **project root directory** so relative paths (`data/...` and `out/...`) resolve properly.
+> Important: Always run the compiled executable from the **project root directory** so relative paths (`data/...` and `out/...`) resolve properly.
 
 ### Option A: Compile Directly with `g++` (Recommended)
 ```bash
@@ -50,7 +50,7 @@ g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
 ./last_train
 ```
 
-### Option B: Compile with CMake
+### Option B: Compile with CMake (optional)
 ```bash
 cmake -B build
 cmake --build build
@@ -64,7 +64,7 @@ cmake --build build
 1. **Choose a Starting Room:**
    When launched, the program prompts:
    ```text
-   Enter your starting room (in this order :floor room), e.g. 3 2:
+   Enter your starting room (in this order :floor room), e.g. 4 2:
    ```
    Enter a floor (`1–5`) and room (`1–4`) separated by a space (for example, `4 2` or `1 2`).  
    *(Note: Rooms `F3-R2`, `F3-R3`, `F3-R4`, `F4-R3`, and `F4-R4` cannot reach the Train Platform (`F5-R2`) if chosen as the starting room.)*
@@ -91,7 +91,7 @@ cmake --build build
      - `W` Window (`-3 Energy, -2 Time`)
      - `L` Locked Door (`F3-R1` $\leftrightarrow$ `F3-R2`, `-2 Energy, -1 Time`, requires Master Key `<`)
      - `#` Solid Wall (impassable)
-     - `S1`–`S3` Staircases (`R1` vertical between Floors 1–2, 2–3, and 4–5, `-3 Energy, -2 Time`)
+     - `S1`–`S3` Staircases (`R1` vertical between Floors 1–2, 2–3, and 4–5, `-2 Energy, -1 Time`)
      - `L1` Lift 1 (`F1`/`F2` `R2`–`R3`, `-4 Energy, -3 Time`)
      - `L2` Lift 2 (`F2`/`F4`/`F5` `R4`, `-4 Energy, -3 Time`, requires the Fuse installed and the Lift Pass, or the Emergency Card for up to 3 trips)
    - **Key Items:** `<` Master Key (`F1-R2`) | `*` Fuse (`F3-R2`) | `(` Lift Pass (`F3-R4`) | `$` Emergency Card (`F4-R2`, up to 3 Lift 2 trips) | `%` Medical Kit (`F4-R2`, rescues `!` in `F4-R1`) | `@` Cat Carrier (`F5-R3`, secures `~` in `F3-R3`) | `^` Cabinet / Train Key (`F5-R1`, used at `F5-R2`).
@@ -108,7 +108,8 @@ Five deterministic input scripts are provided in `data/` to verify every win, lo
 # 1. Full Victory (520 / 520 points — rescues Passenger & Cat, all clues, save/load, boards train)
 ./last_train < data/test_victory_520.txt
 
-# 2. Minimum Victory (220 / 520 points — unlocks cabinet and boards train directly)
+# 2. Minimum Victory (220 / 520 points — shortest winning route: Master Key, Fuse, Lift Pass,
+#    all clues and cabinet, then boards the train; skips both rescues)
 ./last_train < data/test_victory_min.txt
 
 # 3. Energy Exhaustion Defeat (DEFEAT — Energy reaches 0/100)
@@ -127,16 +128,18 @@ cat out/savegame.txt
 ```
 
 ### B. Verify Deterministic Execution (`diff` Check)
-Run the full `520/520` test script twice in a row and compare `out/game_summary.txt`:
+Run the full `520/520` test script twice in a row and compare both output files, `out/game_summary.txt` and `out/savegame.txt`:
 ```bash
 ./last_train < data/test_victory_520.txt
 cp out/game_summary.txt out/summary_run1.txt
+cp out/savegame.txt out/save_run1.txt
 
 ./last_train < data/test_victory_520.txt
 diff -u out/summary_run1.txt out/game_summary.txt
-rm -f out/summary_run1.txt
+diff -u out/save_run1.txt out/savegame.txt
+rm -f out/summary_run1.txt out/save_run1.txt
 ```
-An empty output from `diff -u` (exit code `0`) confirms 100% deterministic state transitions, scoring, and audit logging.
+An empty output from both `diff -u` commands (exit code `0`) confirms 100% deterministic state transitions, scoring, save snapshots, and audit logging.
 
 ### C. Verify Memory Safety (AddressSanitizer & UBSan)
 Compile with sanitizers enabled to confirm zero memory leaks, buffer overflows, or undefined behavior:
@@ -162,21 +165,6 @@ rm -f lt_asan
 - **Report Generation on Exit:** Typing `quit` exits immediately and writes no report to `out/game_summary.txt` (only a win or a loss generates the summary report).
 - **Resuming a Saved Game:** To resume a save from `out/savegame.txt`, first enter a valid starting room at the initial prompt, then type `load`.
 
-## Git Release Tag
-
-After completing and committing the final project, create and push the release tag using:
-
-```bash
-git tag -a v1.0.26I-0095.26I-0071 -m "Final release v1.0"
-git push origin v1.0.26I-0095.26I-0071
-```
-
-To verify that the tag was created successfully:
-
-```bash
-git tag
-```
-
 **Release Tag:** `v1.0.26I-0095.26I-0071`
 
 ### Indexing & Module Ownership
@@ -184,4 +172,3 @@ git tag
 - **Module Ownership:**
   - **Hamood Affan (`26I-0095`):** `physics.cpp`, `switches.cpp`, `simulator.cpp`, `config.h`, `state.h`, and string/clamp helpers in `util.cpp`.
   - **Haseeb Anwar Mir (`26I-0071`):** `level.cpp`, `logger.cpp`, `viewer_iface_core.cpp`, `main_core.cpp`, and display helpers in `util.cpp`.
-
